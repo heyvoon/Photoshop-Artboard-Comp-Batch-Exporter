@@ -1,15 +1,12 @@
-// @shortcut: Ctrl+F12
-// @menu-name: Artboard Comp Batch Exporter
-
 /**
  * @title       Artboard Comp Batch Exporter
  * @file        Artboard Comp Batch Exporter.jsx
-* @description An automation utility for Adobe Photoshop that cross-multiplies 
- * selected Layer Comps against targeted Artboards to batch-export 
- * isolated assets cleanly. Features an interactive dual-selection 
- * ScriptUI window, scrollable listboxes, and an ESC loop break..
+ * @description Automates multi-listing print generation by looping through targeted 
+ * Layer Comps (Slogans) and cross-exporting them against selected 
+ * Artboards (Tee Shirt Sizes) into dedicated model subfolders.
+ * Includes scrollable Listboxes and native ESC loop breaking.
  * @author      André Barbosa de Amaral
- * @version     1.3.6
+ * @version     1.4.0
  * @date        May 2026
  * @system      Adobe Photoshop (SFS Core Architecture)
  * @target      photoshop
@@ -64,10 +61,10 @@ function main() {
     var selectedComps = config.chosenComps;
 
     // 4. Select Target Folder
-    var selectedFolder = Folder.selectDialog("Select output folder for Printify PNGs");
+    var selectedFolder = Folder.selectDialog("Select base output folder for Printify PNGs");
     if (selectedFolder === null) return; 
 
-    var outputFolderPath = selectedFolder.fsName;
+    var baseOutputFolderPath = selectedFolder.fsName;
 
     var options = new ExportOptionsSaveForWeb();
     options.format = SaveDocumentType.PNG;
@@ -82,8 +79,8 @@ function main() {
     var totalOperations = selectedComps.length * selectedArtboards.length;
     var currentOperation = 0;
 
-    // 5. Progress Window UI with ESC Instructions
-    var progressWin = new Window("palette", "Deco Studio Deployment Pipeline", undefined, {closeButton: false});
+    // 5. Progress Window UI
+    var progressWin = new Window("palette", "Artboard Comp Batch Exporter", undefined, {closeButton: false});
     progressWin.textElement = progressWin.add("statictext", undefined, "Initializing batch run...");
     progressWin.textElement.preferredSize.width = 450;
     progressWin.bar = progressWin.add("progressbar", undefined, 0, totalOperations);
@@ -102,7 +99,6 @@ function main() {
 
     // 6. Custom Targeted Execution Loop
     for (var j = 0; j < selectedComps.length; j++) {
-        // Outer loop check to ensure immediate exit if abort was triggered down inside
         if (aborted) { break; }
         
         var currentComp = selectedComps[j].obj;
@@ -110,7 +106,7 @@ function main() {
         
         for (var a = 0; a < selectedArtboards.length; a++) {
             
-            // --- RESTORED ESC KILL SWITCH ---
+            // --- ESC KILL SWITCH ---
             var kb = ScriptUI.environment.keyboardState;
             if (kb.keyName == "Escape") {
                 aborted = true;
@@ -126,10 +122,20 @@ function main() {
             
             isolateArtboardByIndex(targetBoard.index, allIndices);
             
+            // --- SUBFOLDER PROVISIONING ENFORCEMENT ---
+            // Replaces illegal path characters in artboard name for safety
+            var safeArtboardName = targetBoard.name.replace(/[:\/\\*\?\"<>\|]/g, "_");
+            var artboardSubFolder = new Folder(baseOutputFolderPath + "/" + safeArtboardName);
+            
+            if (!artboardSubFolder.exists) {
+                artboardSubFolder.create(); // Instantly spin up directory if missing
+            }
+            
             var safeCompName = currentComp.name.replace(/[:\/\\*\?\"<>\|]/g, "_");
             var fileName = safeCompName + "_" + targetBoard.name + ".png";
             
-            var outputFile = new File(outputFolderPath + "/" + fileName);
+            // Route target output path explicitly into the isolated subfolder
+            var outputFile = new File(artboardSubFolder.fsName + "/" + fileName);
             doc.exportDocument(outputFile, ExportType.SAVEFORWEB, options);
         }
     }
@@ -139,9 +145,9 @@ function main() {
 
     // 7. Post-execution status routing
     if (aborted) {
-        alert("Deployment ABORTED by user. Half-baked files might remain in destination folder.");
+        alert("Deployment ABORTED by user. Half-baked folders/files might remain in destination directory.");
     } else {
-        alert("Success! Batch processing finished cleanly.");
+        alert("Success! Batch processing finished cleanly with subfolder isolation.");
     }
 }
 
