@@ -37,7 +37,18 @@ The tool will now cleanly appear under **File > Scripts > Artboard Comp Batch Ex
 
 ---
 
-## 🛠️ How to Use
+
+## 📁 Included Production Template
+
+To help you get started immediately, the repository includes a standardized production template file:
+- **`Production_Print_Artboards.psdt`**: A Photoshop Document Template containing **3 pre-configured Artboards** tailored for primary tee shirt sizes. 
+
+### How to use the template:
+1. Open `Production_Print_Artboards.psdt` to spin up a clean working file instance.
+2. Place your high-resolution artwork or design elements within the designated bounds.
+3. Establish your slogan, colorway, or graphic variations using standard **Layer Comps**.
+4. Fire up the script to cross-multiply and export your matrix assets instantly.
+\n## 🛠️ How to Use
 
 1. Open your master compilation file containing your **Artboards** and **Layer Comps**.
 2. Launch the script via your custom hotkey or the **File > Scripts** menu.
